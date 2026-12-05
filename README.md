@@ -7,6 +7,16 @@ app is Nepali code. The same files also run in a window on a computer.
 
 It uses the [Tarka API](https://tarka.rest) and HimalayaAI's Nepali models.
 
+## Install
+
+Download `boli-vX.Y.Z-arm64.apk` from the
+[latest release](https://github.com/bishalramdam/boli/releases/latest), open
+it on your phone, and allow installs from that source. It needs Android 10 or
+newer and a 64-bit ARM phone (nearly all phones today). You also need a
+[Tarka](https://tarka.rest) API key; the app asks for it at first start.
+
+From a computer with USB debugging on: `adb install boli-v0.1.0-arm64.apk`.
+
 ## Tabs
 
 | Tab | What it does |
@@ -62,12 +72,35 @@ As an Android app (from `boli/`; see रूप's README for the Android SDK, NDK
 and `gogio` it needs):
 
 ```sh
-ARCH=arm64 ../rup/build-android.sh . np.ratna.boli
+NAME=बोली ARCH=arm64 ../rup/build-android.sh . np.ratna.boli
 adb install -r ../rup/build/np.ratna.boli.apk
 ```
 
-Without `ARCH`, the APK holds all four CPU types (about 26 MB, for emulators
-too); `ARCH=arm64` is for phones.
+`NAME=बोली` puts the Nepali name under the icon (otherwise it's the folder
+name, `boli`). Without `ARCH`, the APK holds all four CPU types (about 26 MB,
+for emulators too); `ARCH=arm64` is for phones (about 6 MB).
+
+## Making a release
+
+1. Add the changes to [`CHANGELOG.md`](CHANGELOG.md) under a new version.
+2. Build with the version and the next version code (one more than the last):
+
+   ```sh
+   NAME=बोली VERSION=0.2.0.2 ARCH=arm64 ../rup/build-android.sh . np.ratna.boli
+   cp ../rup/build/np.ratna.boli.apk boli-v0.2.0-arm64.apk
+   ```
+
+3. Commit, tag and publish:
+
+   ```sh
+   git tag -a v0.2.0 -m "बोली v0.2.0" && git push origin main v0.2.0
+   gh release create v0.2.0 boli-v0.2.0-arm64.apk --title "बोली v0.2.0" --notes-file <notes>
+   ```
+
+Android installs an update over the old app only if it has a higher version
+code and the **same signing key**. The APKs are signed with the debug key of
+the computer that builds them, so build every release on the same computer
+(or keep a copy of `~/.android/debug.keystore`).
 
 ## History
 
